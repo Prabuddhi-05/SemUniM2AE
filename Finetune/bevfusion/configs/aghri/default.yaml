@@ -1,0 +1,393 @@
+# AGHRI fisheye data and one-class SST LiDAR detection.
+# Ported from AGHRI-BEVFusion; camera inputs retain the same split and geometry.
+dataset_type: AGHRIDataset
+dataset_root: null
+train_ann_file: null
+val_ann_file: null
+test_ann_file: null
+expected_camera_order:
+- cam_fish_front
+- cam_fish_left
+- cam_fish_right
+load_dim: 5
+use_dim: 5
+reduce_beams: null
+load_augmented: null
+point_cloud_range:
+- -24.0
+- -24.0
+- -5.0
+- 24.0
+- 24.0
+- 3.0
+voxel_size:
+- 0.075
+- 0.075
+- 8
+image_size:
+- 256
+- 704
+train_resize:
+- 1.1
+- 1.15
+eval_resize:
+- 1.1
+- 1.1
+object_classes:
+- human
+input_modality:
+  use_lidar: true
+  use_camera: true
+  use_radar: false
+  use_map: false
+  use_external: false
+train_pipeline:
+- type: LoadAGHRIMultiViewImageFromFiles
+  enforce_equal_size: true
+- type: LoadPointsFromFile
+  coord_type: LIDAR
+  load_dim: ${load_dim}
+  use_dim: ${use_dim}
+  reduce_beams: ${reduce_beams}
+  load_augmented: ${load_augmented}
+- type: LoadAnnotations3D
+  with_bbox_3d: true
+  with_label_3d: true
+  with_attr_label: false
+- type: ImageAug3D
+  final_dim: ${image_size}
+  resize_lim: ${train_resize}
+  bot_pct_lim:
+  - 0.0
+  - 0.0
+  rot_lim:
+  - 0.0
+  - 0.0
+  rand_flip: false
+  is_train: true
+- type: GlobalRotScaleTrans
+  resize_lim:
+  - 1.0
+  - 1.0
+  rot_lim:
+  - 0.0
+  - 0.0
+  trans_lim: 0.0
+  is_train: true
+- type: PointsRangeFilter
+  point_cloud_range: ${point_cloud_range}
+- type: ObjectRangeFilter
+  point_cloud_range: ${point_cloud_range}
+- type: ObjectNameFilter
+  classes: ${object_classes}
+- type: ImageNormalize
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+- type: PointShuffle
+- type: DefaultFormatBundle3D
+  classes: ${object_classes}
+- type: Collect3D
+  keys:
+  - img
+  - points
+  - gt_bboxes_3d
+  - gt_labels_3d
+  meta_keys:
+  - camera_intrinsics
+  - camera_distortion_models
+  - camera_distortion_coefficients
+  - camera2ego
+  - lidar2ego
+  - lidar2camera
+  - camera2lidar
+  - lidar2image
+  - img_aug_matrix
+  - lidar_aug_matrix
+test_pipeline:
+- type: LoadAGHRIMultiViewImageFromFiles
+  enforce_equal_size: true
+- type: LoadPointsFromFile
+  coord_type: LIDAR
+  load_dim: ${load_dim}
+  use_dim: ${use_dim}
+  reduce_beams: ${reduce_beams}
+  load_augmented: ${load_augmented}
+- type: ImageAug3D
+  final_dim: ${image_size}
+  resize_lim: ${eval_resize}
+  bot_pct_lim:
+  - 0.0
+  - 0.0
+  rot_lim:
+  - 0.0
+  - 0.0
+  rand_flip: false
+  is_train: false
+- type: GlobalRotScaleTrans
+  resize_lim:
+  - 1.0
+  - 1.0
+  rot_lim:
+  - 0.0
+  - 0.0
+  trans_lim: 0.0
+  is_train: false
+- type: PointsRangeFilter
+  point_cloud_range: ${point_cloud_range}
+- type: ImageNormalize
+  mean:
+  - 0.485
+  - 0.456
+  - 0.406
+  std:
+  - 0.229
+  - 0.224
+  - 0.225
+- type: DefaultFormatBundle3D
+  classes: ${object_classes}
+  with_gt: false
+  with_label: false
+- type: Collect3D
+  keys:
+  - img
+  - points
+  meta_keys:
+  - camera_intrinsics
+  - camera_distortion_models
+  - camera_distortion_coefficients
+  - camera2ego
+  - lidar2ego
+  - lidar2camera
+  - camera2lidar
+  - lidar2image
+  - img_aug_matrix
+  - lidar_aug_matrix
+data:
+  samples_per_gpu: 1
+  workers_per_gpu: 4
+  train:
+    type: ${dataset_type}
+    dataset_root: ${dataset_root}
+    ann_file: ${train_ann_file}
+    pipeline: ${train_pipeline}
+    object_classes: ${object_classes}
+    modality: ${input_modality}
+    test_mode: false
+    filter_empty_gt: true
+    use_valid_flag: true
+    expected_camera_order: ${expected_camera_order}
+    box_type_3d: LiDAR
+  val:
+    type: ${dataset_type}
+    dataset_root: ${dataset_root}
+    ann_file: ${val_ann_file}
+    pipeline: ${test_pipeline}
+    object_classes: ${object_classes}
+    modality: ${input_modality}
+    test_mode: true
+    filter_empty_gt: false
+    use_valid_flag: false
+    expected_camera_order: ${expected_camera_order}
+    box_type_3d: LiDAR
+  test:
+    type: ${dataset_type}
+    dataset_root: ${dataset_root}
+    ann_file: ${test_ann_file}
+    pipeline: ${test_pipeline}
+    object_classes: ${object_classes}
+    modality: ${input_modality}
+    test_mode: true
+    filter_empty_gt: false
+    use_valid_flag: false
+    expected_camera_order: ${expected_camera_order}
+    box_type_3d: LiDAR
+model:
+  type: BEVFusion_SST
+  decoder:
+    backbone:
+      type: SECOND
+      in_channels: 128
+      out_channels:
+      - 64
+      - 128
+      - 256
+      layer_nums:
+      - 3
+      - 5
+      - 5
+      layer_strides:
+      - 2
+      - 2
+      - 2
+      norm_cfg:
+        type: BN
+        eps: 0.001
+        momentum: 0.01
+      conv_cfg:
+        type: Conv2d
+        bias: false
+    neck:
+      type: SECONDFPN
+      in_channels:
+      - 64
+      - 128
+      - 256
+      out_channels:
+      - 128
+      - 128
+      - 128
+      upsample_strides:
+      - 0.5
+      - 1
+      - 2
+      norm_cfg:
+        type: BN
+        eps: 0.001
+        momentum: 0.01
+      upsample_cfg:
+        type: deconv
+        bias: false
+      use_conv_for_no_stride: true
+  heads:
+    map: null
+    object:
+      type: TransFusionHead
+      num_proposals: 200
+      auxiliary: true
+      in_channels: 384
+      hidden_channel: 128
+      num_classes: 1
+      num_decoder_layers: 1
+      num_heads: 8
+      nms_kernel_size: 3
+      ffn_channel: 256
+      dropout: 0.1
+      bn_momentum: 0.1
+      activation: relu
+      train_cfg:
+        dataset: AGHRI
+        point_cloud_range: ${point_cloud_range}
+        grid_size:
+        - 640
+        - 640
+        - 1
+        voxel_size: ${voxel_size}
+        out_size_factor: 4
+        gaussian_overlap: 0.1
+        min_radius: 2
+        pos_weight: -1
+        code_weights:
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 1.0
+        - 0.2
+        - 0.2
+        assigner:
+          type: HungarianAssigner3D
+          iou_calculator:
+            type: BboxOverlaps3D
+            coordinate: lidar
+          cls_cost:
+            type: FocalLossCost
+            gamma: 2.0
+            alpha: 0.25
+            weight: 0.15
+          reg_cost:
+            type: BBoxBEVL1Cost
+            weight: 0.25
+          iou_cost:
+            type: IoU3DCost
+            weight: 0.25
+      test_cfg:
+        dataset: AGHRI
+        grid_size:
+        - 640
+        - 640
+        - 1
+        out_size_factor: 4
+        voxel_size: ${voxel_size[:2]}
+        pc_range: ${point_cloud_range[:2]}
+        nms_type: null
+      common_heads:
+        center:
+        - 2
+        - 2
+        height:
+        - 1
+        - 2
+        dim:
+        - 3
+        - 2
+        rot:
+        - 2
+        - 2
+        vel:
+        - 2
+        - 2
+      bbox_coder:
+        type: TransFusionBBoxCoder
+        pc_range: ${point_cloud_range[:2]}
+        post_center_range: ${point_cloud_range}
+        score_threshold: 0.0
+        out_size_factor: 4
+        voxel_size: ${voxel_size[:2]}
+        code_size: 10
+      loss_cls:
+        type: FocalLoss
+        use_sigmoid: true
+        gamma: 2.0
+        alpha: 0.25
+        reduction: mean
+        loss_weight: 1.0
+      loss_heatmap:
+        type: GaussianFocalLoss
+        reduction: mean
+        loss_weight: 1.0
+      loss_bbox:
+        type: L1Loss
+        reduction: mean
+        loss_weight: 0.25
+optimizer:
+  type: AdamW
+  lr: 5.0e-05
+  weight_decay: 0.01
+optimizer_config:
+  grad_clip:
+    max_norm: 35
+    norm_type: 2
+lr_config:
+  policy: CosineAnnealing
+  warmup: linear
+  warmup_iters: 500
+  warmup_ratio: 0.33333333
+  min_lr_ratio: 0.001
+momentum_config: null
+max_epochs: 20
+runner:
+  type: CustomEpochBasedRunner
+  max_epochs: ${max_epochs}
+checkpoint_config:
+  interval: 1
+  max_keep_ckpts: 2
+log_config:
+  interval: 20
+  hooks:
+  - type: TextLoggerHook
+evaluation:
+  interval: 1
+  save_best: aghri_mAP
+  rule: greater
+find_unused_parameters: true
+load_from: null
+resume_from: null

@@ -1,0 +1,46 @@
+{
+  "config": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/configs/nuscenes_mini_pedestrian_all/semantic_masking.py",
+  "checkpoint": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/work_dirs/mini_ped_all_semantic_masking_200e/epoch_200.pth",
+  "validation_pkl": "/work/users/pwariyapperuma/UniM2AE/Pretrain/mini_data/v1.0-mini/nuscenes_infos_val.pkl",
+  "data_root": "/work/users/pwariyapperuma/UniM2AE/Pretrain/mini_data",
+  "seed": 35,
+  "selected": [
+    {
+      "index": 8,
+      "token": "fa65a298c01f44e7a182bbf9e5fe3697",
+      "scene": "scene-0103",
+      "pedestrian_points": 585
+    },
+    {
+      "index": 51,
+      "token": "858a1ece22cf45d9bc71e42336604b78",
+      "scene": "scene-0916",
+      "pedestrian_points": 788
+    },
+    {
+      "index": 7,
+      "token": "c59e60042a8643e899008da2e446acca",
+      "scene": "scene-0103",
+      "pedestrian_points": 571
+    },
+    {
+      "index": 52,
+      "token": "372725a4b00e49c78d6d0b1c4a38b6e0",
+      "scene": "scene-0916",
+      "pedestrian_points": 699
+    },
+    {
+      "index": 9,
+      "token": "a98fba72bde9433fb882032d18aedb2e",
+      "scene": "scene-0103",
+      "pedestrian_points": 510
+    },
+    {
+      "index": 50,
+      "token": "048a45dd2cf54aa5808d8ccc85731d44",
+      "scene": "scene-0916",
+      "pedestrian_points": 690
+    }
+  ],
+  "note": "Keyframe LiDARSeg pedestrian IDs 2/3/4/6 define priority. Unlabelled sweep points remain in the scene and fall in the other group. Figures are qualitative pretraining visualizations, not detection evaluation."
+}

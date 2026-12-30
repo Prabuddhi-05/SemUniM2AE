@@ -1,0 +1,144 @@
+# AGHRI original UniM2AE fusion: SST LiDAR + three raw fisheye views.
+# The depth-guided LSS and MMIM architecture follow the nuScenes fusion model.
+image_size: [256, 704]
+voxel_size: [0.075, 0.075, 4.0]
+sparse_shape: [640, 640, 2]
+point_cloud_range: [-24.0, -24.0, -5.0, 24.0, 24.0, 3.0]
+
+model:
+  type: UniM2AE_MMIM
+  fuser: null
+  fusion_module:
+    embed_dims: 192
+    strides: [1, 1]
+    positional_encoding:
+      type: SinePositionalEncoding3D
+      num_feats: 64
+      normalize: true
+    encoder:
+      type: DetrTransformerEncoder
+      num_layers: 3
+      transformerlayers:
+        type: BaseTransformerLayer
+        attn_cfgs:
+          type: MultiScaleDeformableAttention3D
+          embed_dims: 192
+          num_heads: 8
+          num_levels: 2
+          num_points: 4
+          im2col_step: 64
+          dropout: 0.0
+          batch_first: false
+        ffn_cfgs:
+          embed_dims: 192
+        feedforward_channels: 768
+        ffn_dropout: 0.0
+        operation_order: [self_attn, norm, ffn, norm]
+  encoders:
+    camera:
+      backbone:
+        type: SwinTransformer
+        embed_dims: 96
+        depths: [2, 2, 6, 2]
+        num_heads: [3, 6, 12, 24]
+        window_size: 7
+        mlp_ratio: 4
+        qkv_bias: true
+        qk_scale: null
+        drop_rate: 0.0
+        attn_drop_rate: 0.0
+        drop_path_rate: 0.2
+        patch_norm: true
+        out_indices: [1, 2, 3]
+        with_cp: true
+        convert_weights: true
+      neck:
+        type: GeneralizedLSSFPN
+        in_channels: [192, 384, 768]
+        out_channels: 256
+        start_level: 0
+        num_outs: 3
+        norm_cfg:
+          type: BN2d
+          requires_grad: true
+        act_cfg:
+          type: ReLU
+          inplace: true
+        upsample_cfg:
+          mode: bilinear
+          align_corners: false
+      vtransform:
+        type: AGHRIDepthLSSTransform
+        in_channels: 256
+        out_channels: 80
+        image_size: ${image_size}
+        feature_size: ${[image_size[0] // 8, image_size[1] // 8]}
+        xbound: [-24.0, 24.0, 0.075]
+        ybound: [-24.0, 24.0, 0.075]
+        zbound: [-5.0, 3.0, 4.0]
+        dbound: [0.5, 24.5, 0.5]
+        downsample: 1
+        keep_z: true
+    lidar:
+      voxelize:
+        max_voxels: [-1, -1]
+        max_num_points: -1
+        voxel_size: ${voxel_size}
+        point_cloud_range: ${point_cloud_range}
+        Voxelization: true
+      voxel_encoder:
+        type: DynamicVFE
+        in_channels: 5
+        feat_channels: [64, 128]
+        with_distance: false
+        voxel_size: ${voxel_size}
+        with_cluster_center: true
+        with_voxel_center: true
+        point_cloud_range: ${point_cloud_range}
+        norm_cfg:
+          type: naiveSyncBN1d
+          eps: 0.001
+          momentum: 0.01
+      middle_encoder:
+        type: SSTInputLayerV2
+        window_shape: [16, 16, 1]
+        sparse_shape: ${sparse_shape}
+        shuffle_voxels: true
+        debug: true
+        pos_temperature: 10000
+        normalize_pos: false
+        mute: true
+      backbone:
+        type: SSTv2
+        d_model: [128, 128, 128, 128, 128, 128, 128, 128]
+        nhead: [8, 8, 8, 8, 8, 8, 8, 8]
+        num_blocks: 8
+        dim_feedforward: [256, 256, 256, 256, 256, 256, 256, 256]
+        output_shape: ${sparse_shape}
+        num_attached_conv: 3
+        conv_in_channel: 128
+        conv_out_channel: 128
+        checkpoint_blocks: [0, 1, 2, 3]
+        debug: true
+        norm_cfg:
+          type: naiveSyncBN3d
+          eps: 0.001
+          momentum: 0.01
+        conv_cfg:
+          type: Conv3d
+          bias: false
+  heads:
+    object:
+      train_cfg:
+        grid_size: ${sparse_shape}
+      test_cfg:
+        grid_size: ${sparse_shape}
+
+optimizer:
+  lr: 0.0001
+# Checkpointed Swin/SST blocks use reentrant backward. DDP's unused-parameter
+# search can mark their parameters ready twice during the same iteration.
+find_unused_parameters: false
+max_epochs: 10
+checkpoint_config:
+  max_keep_ckpts: 10

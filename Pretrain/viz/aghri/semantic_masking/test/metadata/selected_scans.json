@@ -1,0 +1,38 @@
+[
+  {
+    "test_index": 0,
+    "scene": "aghri-scene-0060",
+    "token": "35871d576d8d5437b9c83e746b1d2aa3",
+    "pseudo_human_points": 820
+  },
+  {
+    "test_index": 365,
+    "scene": "aghri-scene-0061",
+    "token": "76929d8495235e40bdad5414f6c487df",
+    "pseudo_human_points": 561
+  },
+  {
+    "test_index": 548,
+    "scene": "aghri-scene-0062",
+    "token": "1d99f6658e605afe8c592c3359039e0b",
+    "pseudo_human_points": 409
+  },
+  {
+    "test_index": 730,
+    "scene": "aghri-scene-0063",
+    "token": "66b4fdbc3ed35eafb4b1ae543330e65f",
+    "pseudo_human_points": 126
+  },
+  {
+    "test_index": 913,
+    "scene": "aghri-scene-0064",
+    "token": "630922f25985547b819de865ddcb90c5",
+    "pseudo_human_points": 410
+  },
+  {
+    "test_index": 1096,
+    "scene": "aghri-scene-0065",
+    "token": "5e7340c9c5495fb19cc2f08c3f836556",
+    "pseudo_human_points": 217
+  }
+]

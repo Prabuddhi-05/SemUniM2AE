@@ -1,0 +1,19 @@
+{
+  "scene": "scene-0103",
+  "validation_index": 9,
+  "token": "a98fba72bde9433fb882032d18aedb2e",
+  "keyframe_pedestrian_points": 510,
+  "seed": 35,
+  "input_points": 236738,
+  "reconstructed_points": 124470,
+  "predicted_masked_points": 52070,
+  "visible_original_points": 72400,
+  "occupied_voxels": 7438,
+  "masked_voxels": 5207,
+  "masked_ratio": 0.7000537778972842,
+  "pedestrian_voxels": 111,
+  "pedestrian_masked_voxels": 7,
+  "other_voxels": 7327,
+  "other_masked_voxels": 5200,
+  "checkpoint": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/work_dirs/mini_ped_all_semantic_masking_200e/epoch_200.pth"
+}

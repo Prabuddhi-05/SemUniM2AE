@@ -1,0 +1,9 @@
+{
+  "checkpoint": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/work_dirs/aghri_semantic_masking_h010_b120_50e/epoch_50.pth",
+  "config": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/configs/aghri/semantic_masking_fisheye_h010_b120.py",
+  "ann_file": "/work/users/pwariyapperuma/aghri_nuscenes_pkl_variants_2026-09-12/derived/fisheye_lidar/aghri_fisheye_lidar_infos_test.pkl",
+  "data_root": "/work/users/pwariyapperuma/aghri_nuscenes_full_2026-09-07/derived/AGHRI_nuScenes_camera_lidar_full",
+  "pseudo_labels": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/viz/aghri_semantic_masking_h010_b120_test/pseudo_labels",
+  "seed": 35,
+  "note": "Test pseudo-labels and test 3D boxes are used only to visualize pretraining masking; this is not the downstream detector evaluation."
+}

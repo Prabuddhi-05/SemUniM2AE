@@ -1,0 +1,19 @@
+{
+  "scene": "aghri-scene-0064",
+  "test_index": 413,
+  "token": "630922f25985547b819de865ddcb90c5",
+  "seed": 35,
+  "input_points": 6418,
+  "reconstructed_points": 16299,
+  "predicted_masked_points": 14220,
+  "visible_original_points": 2079,
+  "occupied_voxels": 2032,
+  "masked_voxels": 1422,
+  "masked_ratio": 0.6998031496062992,
+  "human_voxels": 19,
+  "human_masked_voxels": 1,
+  "other_voxels": 2013,
+  "other_masked_voxels": 1421,
+  "pseudo_human_points": 410,
+  "checkpoint": "/work/users/pwariyapperuma/UniM2AE_Semantics_NuScenes/Pretrain/work_dirs/aghri_semantic_masking_h010_b120_50e/epoch_50.pth"
+}
